@@ -1,4 +1,4 @@
-package com.wordgame.util;
+package com.word.util;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

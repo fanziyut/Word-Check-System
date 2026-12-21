@@ -1,4 +1,4 @@
-package com.wordgame.util;
+package com.word.util;
 
 import java.util.Calendar;
 import java.util.Date;

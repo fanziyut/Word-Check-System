@@ -1,6 +1,6 @@
-package com.wordgame;
+package com.word;
 
-import com.wordgame.view.LoginFrame;
+import com.word.view.LoginFrame;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;

@@ -37,8 +37,8 @@ CREATE TABLE error_word (
     wid        INT NOT NULL COMMENT '单词ID',
     err_count  INT     NOT NULL DEFAULT 1 COMMENT '累计答错次数（排序考点）',
     stage      TINYINT NOT NULL DEFAULT 0 COMMENT '复习阶段：0刚错 1第一次答对 2第二次答对',
-    last_study DATE    NOT NULL DEFAULT CURDATE() COMMENT '上次复习日期',
-    next_study DATE    NOT NULL DEFAULT CURDATE() COMMENT '下次该复习日期',
+    last_study DATE    NOT NULL  COMMENT '上次复习日期',
+    next_study DATE    NOT NULL  COMMENT '下次该复习日期',
     UNIQUE KEY uk_user_word (uid, wid),
     CONSTRAINT fk_ew_user FOREIGN KEY (uid) REFERENCES `user`(uid),
     CONSTRAINT fk_ew_word FOREIGN KEY (wid) REFERENCES word(wid)
@@ -48,7 +48,7 @@ CREATE TABLE error_word (
 CREATE TABLE study_record (
     rid        INT AUTO_INCREMENT PRIMARY KEY COMMENT '记录ID',
     uid        INT NOT NULL COMMENT '用户ID',
-    study_date DATE NOT NULL DEFAULT CURDATE() COMMENT '背诵日期',
+    study_date DATE NOT NULL  COMMENT '背诵日期',
     total_num  INT NOT NULL COMMENT '本轮总题数',
     right_num  INT NOT NULL COMMENT '答对题数',
     max_combo  INT NOT NULL DEFAULT 0 COMMENT '最高连击（闯关计分用）',

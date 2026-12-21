@@ -34,7 +34,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>com.wordgame.App</mainClass>
+                            <mainClass>com.word.App</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
