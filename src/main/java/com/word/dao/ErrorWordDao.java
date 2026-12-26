@@ -91,6 +91,20 @@ public class ErrorWordDao {
         }
     }
 
+    /** 手动标记已掌握：阶段置为最高，下次复习推迟 60 天 */
+    public int markMastered(int eid, int maxStage) {
+        String sql = "UPDATE error_word SET stage = ?, last_study = CURDATE(), "
+                + "next_study = DATE_ADD(CURDATE(), INTERVAL 60 DAY) WHERE eid = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, maxStage);
+            ps.setInt(2, eid);
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("标记已掌握失败：" + e.getMessage(), e);
+        }
+    }
+
     public int delete(int eid) {
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement("DELETE FROM error_word WHERE eid = ?")) {

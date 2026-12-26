@@ -15,51 +15,104 @@ public class LoginFrame extends JFrame {
 
     public LoginFrame() {
         super("单词打卡 · 登录");
+        UITheme.init();
         initUI();
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(440, 330);
+        setSize(460, 540);
         setResizable(false);
         setLocationRelativeTo(null);
     }
 
     private void initUI() {
-        JLabel title = new JLabel("单词打卡", SwingConstants.CENTER);
-        title.setFont(new Font("SansSerif", Font.BOLD, 26));
-        title.setForeground(new Color(30, 60, 110));
+        JPanel root = UITheme.backgroundPanel(new BorderLayout());
 
-        JLabel sub = new JLabel("备考四级 · 科学间隔记忆", SwingConstants.CENTER);
-        sub.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        sub.setForeground(Color.GRAY);
+        // 顶部渐变横幅
+        UITheme.HeaderPanel head = UITheme.header(
+                new Color(0x37, 0x52, 0xCF), UITheme.PRIMARY_TOP);
+        head.setPreferredSize(new Dimension(0, 120));
+        head.setLayout(new BoxLayout(head, BoxLayout.Y_AXIS));
+        head.setBorder(BorderFactory.createEmptyBorder(26, 32, 14, 32));
 
-        JPanel head = new JPanel(new GridLayout(2, 1, 0, 4));
-        head.setBorder(BorderFactory.createEmptyBorder(14, 0, 10, 0));
+        JLabel title = new JLabel("单词打卡");
+        title.setFont(UITheme.font(Font.BOLD, 30));
+        title.setForeground(Color.WHITE);
+        title.setAlignmentX(LEFT_ALIGNMENT);
+
+        JLabel sub = new JLabel("备考四级 · 科学间隔记忆");
+        sub.setFont(UITheme.font(Font.PLAIN, 13));
+        sub.setForeground(new Color(225, 232, 255));
+        sub.setAlignmentX(LEFT_ALIGNMENT);
+
         head.add(title);
+        head.add(Box.createVerticalStrut(6));
         head.add(sub);
 
-        tfUsername = new JTextField(18);
-        tfPwd = new JPasswordField(18);
-        JPanel form = new JPanel(new GridLayout(2, 2, 10, 12));
-        form.setBorder(BorderFactory.createEmptyBorder(6, 34, 6, 34));
-        form.add(new JLabel("用户名："));
-        form.add(tfUsername);
-        form.add(new JLabel("密  码："));
-        form.add(tfPwd);
+        // 中间表单卡片
+        UITheme.CardPanel card = UITheme.card(20, 28);
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
 
-        JButton btnLogin = new JButton("登  录");
-        JButton btnReg = new JButton("注  册");
-        btnLogin.setFont(new Font("SansSerif", Font.BOLD, 15));
-        btnReg.setFont(new Font("SansSerif", Font.BOLD, 15));
+        JLabel welcome = UITheme.titleLabel("欢迎回来", 18);
+        welcome.setAlignmentX(LEFT_ALIGNMENT);
+        JLabel hint = UITheme.mutedLabel("登录后开启今天的词汇之旅", 12);
+        hint.setAlignmentX(LEFT_ALIGNMENT);
+
+        JLabel lbUser = UITheme.mutedLabel("用户名", 13);
+        lbUser.setAlignmentX(LEFT_ALIGNMENT);
+        tfUsername = UITheme.styleField(new JTextField(18));
+        tfUsername.setMaximumSize(new Dimension(Short.MAX_VALUE, 42));
+        tfUsername.setAlignmentX(LEFT_ALIGNMENT);
+
+        JLabel lbPwd = UITheme.mutedLabel("密码", 13);
+        lbPwd.setAlignmentX(LEFT_ALIGNMENT);
+        lbPwd.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
+        tfPwd = UITheme.styleField(new JPasswordField(18));
+        tfPwd.setMaximumSize(new Dimension(Short.MAX_VALUE, 42));
+        tfPwd.setAlignmentX(LEFT_ALIGNMENT);
+
+        RoundButton btnLogin = UITheme.primaryButton("登  录");
+        RoundButton btnReg = UITheme.outlineButton("注  册");
+        btnLogin.setFont(UITheme.font(Font.BOLD, 15));
+        btnReg.setFont(UITheme.font(Font.BOLD, 15));
         btnLogin.addActionListener(e -> doLogin());
         btnReg.addActionListener(e -> doRegister());
 
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 24, 8));
+        JPanel buttons = new JPanel(new GridLayout(1, 2, 12, 0));
+        buttons.setOpaque(false);
+        buttons.setAlignmentX(LEFT_ALIGNMENT);
+        buttons.setMaximumSize(new Dimension(Short.MAX_VALUE, 44));
+        buttons.setBorder(BorderFactory.createEmptyBorder(22, 0, 0, 0));
         buttons.add(btnLogin);
         buttons.add(btnReg);
 
-        JPanel root = new JPanel(new BorderLayout());
+        JLabel foot = UITheme.mutedLabel("还没有账号？填写用户名和密码后点「注册」", 11);
+        foot.setAlignmentX(LEFT_ALIGNMENT);
+        foot.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
+
+        card.add(welcome);
+        card.add(Box.createVerticalStrut(2));
+        card.add(hint);
+        card.add(Box.createVerticalStrut(18));
+        card.add(lbUser);
+        card.add(Box.createVerticalStrut(6));
+        card.add(tfUsername);
+        card.add(lbPwd);
+        card.add(Box.createVerticalStrut(6));
+        card.add(tfPwd);
+        card.add(buttons);
+        card.add(foot);
+
+        JPanel center = new JPanel(new BorderLayout());
+        center.setOpaque(false);
+        center.setBorder(BorderFactory.createEmptyBorder(16, 26, 10, 26));
+        center.add(card, BorderLayout.CENTER);
+
+        JLabel footer = UITheme.mutedLabel("每日坚持一点点，词汇量稳步提升", 11);
+        footer.setHorizontalAlignment(SwingConstants.CENTER);
+        footer.setBorder(BorderFactory.createEmptyBorder(0, 0, 14, 0));
+
         root.add(head, BorderLayout.NORTH);
-        root.add(form, BorderLayout.CENTER);
-        root.add(buttons, BorderLayout.SOUTH);
+        root.add(center, BorderLayout.CENTER);
+        root.add(footer, BorderLayout.SOUTH);
         setContentPane(root);
 
         getRootPane().setDefaultButton(btnLogin);

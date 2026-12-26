@@ -10,19 +10,27 @@ import com.word.model.StudyRecord;
 import com.word.model.Word;
 import com.word.util.ForgetCurve;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.prefs.Preferences;
 
 /**
  * 背诵/闯关核心业务逻辑：
  * 随机出题、干扰项生成、错题间隔复习调度、计分、统计。
  */
 public class StudyController {
+    /** 默认每日目标词数，可按用户自定义（保存在 Preferences，不改数据库） */
+    public static final int DEFAULT_DAILY_GOAL = 30;
+
     private final WordDao wordDao = new WordDao();
     private final ErrorWordDao errorWordDao = new ErrorWordDao();
     private final RecordDao recordDao = new RecordDao();
@@ -167,6 +175,23 @@ public class StudyController {
 
     public int dueCount(int uid) { return errorWordDao.findDueReview(uid).size(); }
 
+    public List<ErrorWord> allErrors(int uid) { return errorWordDao.findAllByUser(uid); }
+
+    public void markMastered(int eid) { errorWordDao.markMastered(eid, ForgetCurve.MAX_STAGE); }
+
+    public void removeError(int eid) { errorWordDao.delete(eid); }
+
+    /** 错题分组："今日到期" / "待复习" / "已掌握" */
+    public static String groupOf(ErrorWord e) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        String today = sdf.format(ForgetCurve.addDays(new Date(), 0));
+        String next = sdf.format(e.getNextStudy());
+        if (e.getStage() >= ForgetCurve.MAX_STAGE && next.compareTo(today) > 0) {
+            return "已掌握";
+        }
+        return next.compareTo(today) <= 0 ? "今日到期" : "待复习";
+    }
+
     /** 近 7 天每天的答题总数（下标 0 = 6 天前，6 = 今天） */
     public int[] weekCounts(int uid) {
         int[] counts = new int[7];
@@ -183,4 +208,46 @@ public class StudyController {
     }
 
     public int wordCount() { return wordDao.count(); }
+
+    // ---------- 5. 每日目标与连续打卡 ----------
+
+    private static Preferences prefs() {
+        return Preferences.userNodeForPackage(StudyController.class);
+    }
+
+    /** 读取用户每日目标（默认 30 词） */
+    public int getDailyGoal(int uid) {
+        return prefs().getInt("daily_goal_" + uid, DEFAULT_DAILY_GOAL);
+    }
+
+    /** 设置用户每日目标（范围 5 ~ 200） */
+    public void setDailyGoal(int uid, int goal) {
+        prefs().putInt("daily_goal_" + uid, Math.max(5, Math.min(200, goal)));
+    }
+
+    /** 今日已背诵题数 */
+    public int todayWords(int uid) { return recordDao.todayTotal(uid); }
+
+    /**
+     * 连续打卡天数：今天若尚未打卡，则从昨天往前计算，
+     * 避免每天刚开始时连续天数显示为 0。
+     */
+    public int streakDays(int uid) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        Set<String> days = new HashSet<>();
+        for (Date d : recordDao.recentDistinctDates(uid, 400)) {
+            days.add(sdf.format(d));
+        }
+        Calendar c = Calendar.getInstance();
+        c.setTime(ForgetCurve.addDays(new Date(), 0));
+        if (!days.contains(sdf.format(c.getTime()))) {
+            c.add(Calendar.DATE, -1);
+        }
+        int streak = 0;
+        while (days.contains(sdf.format(c.getTime()))) {
+            streak++;
+            c.add(Calendar.DATE, -1);
+        }
+        return streak;
+    }
 }

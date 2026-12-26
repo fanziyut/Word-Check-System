@@ -110,6 +110,42 @@ public class RecordDao {
         return list;
     }
 
+    /** 今日已背诵题数（用于每日目标进度） */
+    public int todayTotal(int uid) {
+        String sql = "SELECT IFNULL(SUM(total_num), 0) FROM study_record "
+                + "WHERE uid = ? AND study_date = CURDATE()";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, uid);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("统计今日进度失败：" + e.getMessage(), e);
+        }
+    }
+
+    /** 近 n 天有打卡记录的日期（去重，含今天），用于计算连续打卡天数 */
+    public List<Date> recentDistinctDates(int uid, int days) {
+        String sql = "SELECT DISTINCT study_date FROM study_record "
+                + "WHERE uid = ? AND study_date >= DATE_SUB(CURDATE(), INTERVAL ? DAY) "
+                + "ORDER BY study_date DESC";
+        List<Date> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, uid);
+            ps.setInt(2, Math.max(0, days - 1));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(rs.getDate("study_date"));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("查询打卡日期失败：" + e.getMessage(), e);
+        }
+        return list;
+    }
+
     /** 汇总：{场次, 累计题数, 累计答对} */
     public int[] summarize(int uid) {
         String sql = "SELECT COUNT(*), IFNULL(SUM(total_num),0), IFNULL(SUM(right_num),0) "
